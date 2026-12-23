@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Student Hub</string>
+  <color name="navy">#0a192f</color>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/navy</item>
+    <item name="android:statusBarColor">@color/navy</item>
+    <item name="android:navigationBarColor">@color/navy</item>
+  </style>
+</resources>

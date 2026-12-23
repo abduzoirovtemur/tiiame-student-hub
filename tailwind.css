@@ -1,0 +1,27 @@
+/* HTML'da yangi utility klass ishlatilsa, qayta yig'ing va natijani <style id="tw"> ichiga qo'ying:
+   npm i tailwindcss@4.3.5 @tailwindcss/cli@4.3.5 && npx @tailwindcss/cli -i tailwind.css -o tw.min.css --minify */
+@import "tailwindcss" source(none);
+@source "./index.html";
+@source "./android/app.head.js";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-accent: var(--accent-ink); --color-soft: var(--accent-soft);
+  --color-solid: var(--solid); --color-solid-ink: var(--solid-ink);
+  --color-navy: #0a192f; --color-navy-2: #0f2544; --color-em: #10b981; --color-em-2: #059669;
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md px-4 py-2 text-base font-bold leading-tight; }
+  .btn-solid { @apply bg-solid text-solid-ink hover:opacity-90; }
+  .btn-em { @apply bg-em text-navy hover:bg-[#34d399]; }
+  .btn-line { @apply border border-line bg-surface text-ink hover:border-em-2; }
+  .field { @apply min-h-11 w-full min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-muted; }
+  .lbl { @apply mb-1 block text-sm font-semibold text-ink; }
+  .h2 { @apply text-4xl font-extrabold leading-none sm:text-5xl; }
+  .lead { @apply mt-3 max-w-2xl text-lg text-muted; }
+  .badge { @apply inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-bold; }
+  .ico { @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded border border-line bg-surface text-muted hover:border-em-2 hover:text-ink; }
+  .chip { @apply min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink aria-pressed:border-transparent aria-pressed:bg-solid aria-pressed:text-solid-ink; }
+}

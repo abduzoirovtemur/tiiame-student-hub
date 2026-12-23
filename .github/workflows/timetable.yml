@@ -1,0 +1,24 @@
+name: Dars jadvalini yangilash
+on:
+  schedule:
+    - cron: "17 22 * * *" # Toshkentda 03:17
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: timetable
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-timetable.mjs
+      - run: |
+          git add timetable.js
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Dars jadvali yangilandi"
+          git push

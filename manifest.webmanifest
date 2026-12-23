@@ -1,0 +1,16 @@
+{
+  "name": "TIIAME Student Hub",
+  "short_name": "Student Hub",
+  "description": "Dars jadvali, NB va GPA kalkulyatori, bo‘sh xonalar va savol-javoblar. Norasmiy yordamchi.",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a192f",
+  "theme_color": "#0a192f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
