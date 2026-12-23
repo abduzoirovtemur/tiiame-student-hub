@@ -14,3 +14,17 @@ Qo‘lda yangilash (Node 18+): `node scripts/fetch-timetable.mjs`
 - `index.html` → `FAQS`: summalar va muddatlar.
 
 `tailwind.css` faqat dizayn o‘zgarganda kerak, buyruq fayl boshida.
+
+## Telegram bot (`bot/`)
+Cloudflare Workers’da ishlaydi, jadval va savol-javobni shu repozitoriydan oladi. `Telegram botni joylash` workflow’i hammasini o‘zi qiladi: baza, joylash, webhook, buyruqlar.
+
+Settings → Secrets and variables → Actions bo‘limiga uchta maxfiy qiymat qo‘shiladi:
+- `BOT_TOKEN`: @BotFather bergan token;
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare → Workers & Pages sahifasida;
+- `CLOUDFLARE_API_TOKEN`: ruxsatlari «Workers Scripts: Edit» va «D1: Edit».
+
+Keyin Actions → «Telegram botni joylash» → Run workflow. Jadval yangilansa, bot ham o‘zi yangilanadi.
+
+Lokal sinov: `cd bot && npm install && npm run build && npm test`
+
+Bot chat ID, guruh va eslatma sozlamasini saqlaydi; `/stop` ularni o‘chiradi.

@@ -1,0 +1,1 @@
+{ "name": "tiiame-student-hub-bot", "private": true, "type": "module", "scripts": { "build": "node build.mjs", "deploy": "node deploy.mjs", "test": "node test/bot.test.mjs" }, "devDependencies": { "wrangler": "4.177.0" } }

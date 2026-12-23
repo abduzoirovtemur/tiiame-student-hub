@@ -5,3 +5,6 @@ android/build/
 *.keystore
 parol*.txt
 *.apk
+bot/data/
+bot/.wrangler/
+.wrangler/

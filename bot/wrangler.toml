@@ -1,0 +1,21 @@
+name = "tiiame-student-hub-bot"
+main = "src/worker.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[triggers]
+crons = ["* 2-11 * * *"] # Toshkentda 07:00–16:59, har daqiqa
+
+[assets]
+directory = "data"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tiiame-student-hub"
+database_id = "00000000-0000-0000-0000-000000000000" # deploy.mjs haqiqiysini qo'yadi
+
+[vars]
+SITE = ""
+TG_API = "https://api.telegram.org"

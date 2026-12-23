@@ -6,8 +6,10 @@ import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,14 +31,20 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
   /* Ichki https manzil: tarmoqqa chiqmaydi, fayllar assets'dan beriladi, localStorage barqaror saqlanadi */
   static final String BASE = "https://appassets.androidplatform.net/";
   static final String HOME = BASE + "index.html";
+  static final String HEMIS = "https://student.tiiame.uz";
+  static final String GO = "uz.studenthub.app.GO";
   static final String EDUPAGE = "https://tiiame.edupage.org/timetable/server/";
   WebView web;
-  boolean clearOnLoad;
+  boolean clearOnLoad, ready;
+  /* Yorliqdan kelgan bo'lim, sahifa yuklangach ochiladi */
+  String target;
 
   @Override
   protected void onCreate(Bundle state) {
@@ -53,12 +61,13 @@ public class MainActivity extends Activity {
       @SuppressWarnings("deprecation")
       public boolean shouldOverrideUrlLoading(WebView v, String url) {
         if (url.startsWith(BASE)) return false;
-        open(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        open(link(url));
         return true;
       }
       @Override
       public void onPageFinished(WebView v, String url) {
         if (clearOnLoad && url.startsWith(BASE)) { clearOnLoad = false; v.clearHistory(); }
+        if (url.startsWith(BASE + "index")) { ready = true; go(); }
       }
       @Override
       public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
@@ -72,9 +81,62 @@ public class MainActivity extends Activity {
       }
     });
     setContentView(web);
+    shortcuts();
+    if (state == null) take(getIntent());
     /* 1.0 ma'lumoti file:// manzilida edi: bir marta o'qib, yangi manzilga o'tkaziladi */
     if (!getPreferences(MODE_PRIVATE).getBoolean("moved", false)) web.loadUrl("file:///android_asset/migrate.html");
     else if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+  }
+
+  @Override
+  protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    take(i);
+  }
+
+  void take(Intent i) {
+    if (i == null || !GO.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+    String to = i.getStringExtra("to");
+    if ("hemis".equals(to)) open(link(HEMIS));
+    else if (to != null && to.matches("[a-z]+")) { target = to; go(); }
+  }
+  void go() {
+    if (!ready || target == null) return;
+    web.evaluateJavascript("history.replaceState(null,'','#" + target + "');goHash()", null);
+    target = null;
+  }
+
+  /* Chrome oynasi ilova ustida ochiladi: Chrome'da saqlangan parol va kirish holati shu yerda ham ishlaydi */
+  static Intent link(String url) {
+    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+    if (url.startsWith("http") && !url.startsWith("https://t.me/")) {
+      Bundle b = new Bundle();
+      b.putBinder("android.support.customtabs.extra.SESSION", null);
+      i.putExtras(b);
+      i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF0A192F);
+      i.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1);
+    }
+    return i;
+  }
+
+  /* Ikonka bosib turilganda chiqadigan yorliqlar (API 25+, reflection orqali) */
+  void shortcuts() {
+    if (Build.VERSION.SDK_INT < 25) return;
+    try {
+      Class<?> k = Class.forName("android.content.pm.ShortcutInfo$Builder");
+      List<Object> list = new ArrayList<Object>();
+      String[][] all = { { "hemis", "HEMIS" }, { "schedule", "Dars jadvali" }, { "tasks", "Topshiriqlar" }, { "rooms", "Bo‘sh xona" } };
+      for (String[] s : all) {
+        Object b = k.getConstructor(Context.class, String.class).newInstance(this, s[0]);
+        k.getMethod("setShortLabel", CharSequence.class).invoke(b, s[1]);
+        k.getMethod("setIcon", Icon.class).invoke(b, Icon.createWithResource(this, R.mipmap.ic_launcher));
+        k.getMethod("setIntent", Intent.class).invoke(b, new Intent(GO, null, this, MainActivity.class).putExtra("to", s[0]));
+        k.getMethod("setRank", int.class).invoke(b, list.size());
+        list.add(k.getMethod("build").invoke(b));
+      }
+      Class<?> m = Class.forName("android.content.pm.ShortcutManager");
+      m.getMethod("setDynamicShortcuts", List.class).invoke(getSystemService(m), list);
+    } catch (Exception e) { /* yorliqlarsiz ham ishlaydi */ }
   }
 
   @Override
@@ -134,6 +196,11 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface
     public String takeLegacy() { String x = legacy; legacy = ""; return x; }
+
+    @JavascriptInterface
+    public String version() {
+      try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+    }
 
     @JavascriptInterface
     public boolean isDark() {
