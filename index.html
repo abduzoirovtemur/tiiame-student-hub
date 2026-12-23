@@ -2055,7 +2055,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- Muammo haqida yozish ---------- */
 const VERSION = window.TSHApp?.version ? `ilova ${TSHApp.version()}` : window.TSHApp ? "ilova" : "sayt";
-const BOT = ""; // bot username'i, @ belgisiz
+const BOT = "tiiame_student_hub_bot"; // bot username'i, @ belgisiz
 if (BOT) { $("#botBtn").href = `https://t.me/${BOT}`; $("#botBtn").hidden = false; }
 $("#appVer").textContent = `Student Hub, ${VERSION}`;
 $("#reportBtn").addEventListener("click", () => {
