@@ -75,4 +75,10 @@ async function main() {
   console.log(`${data.G.length} guruh, ${data.C.length} dars saqlandi`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await main().catch((e) => {
+    /* Edupage'ga ulanib bo'lmasa, eski fayl qoladi; ma'lumot xatosi esa xato bo'lib chiqadi */
+    if (e.message !== "fetch failed" && e.name !== "TimeoutError") throw e;
+    console.log(`::warning::Edupage'ga ulanib bo'lmadi, jadval yangilanmadi (${e.cause?.code || e.name})`);
+  });
+}
